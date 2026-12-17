@@ -17,11 +17,20 @@ struct rb_gc_mark_ctx;          /* in internal/gc.h */
 struct rb_thread_struct;        /* in vm_core.h */
 struct rb_io;
 
+#ifdef USE_YK
+void yk_thread_shadowstack_bounds(void **start, void **end);
+#define RB_YK_SAVE_SHADOW_STACK(ec) \
+    yk_thread_shadowstack_bounds(&(ec)->machine.yk_shadow_start, &(ec)->machine.yk_shadow_end)
+#else
+#define RB_YK_SAVE_SHADOW_STACK(ec) ((void)0)
+#endif
+
 #define RB_VM_SAVE_MACHINE_CONTEXT(th)				\
     do {							\
         FLUSH_REGISTER_WINDOWS;					\
         setjmp((th)->ec->machine.regs);				\
         SET_MACHINE_STACK_END(&(th)->ec->machine.stack_end);	\
+        RB_YK_SAVE_SHADOW_STACK((th)->ec);			\
     } while (0)
 
 #define RUBY_FATAL_THREAD_KILLED INT2FIX(0)

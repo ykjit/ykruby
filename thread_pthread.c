@@ -675,6 +675,9 @@ static void
 native_thread_init_main_thread_stack(void *addr)
 {
     native_main_thread.id = pthread_self();
+#ifdef USE_YK
+    addr = __builtin_frame_address(0);
+#endif
 #ifdef RUBY_ASAN_ENABLED
     addr = asan_get_real_stack_addr((void *)addr);
 #endif
@@ -758,6 +761,9 @@ static int
 native_thread_init_stack(rb_thread_t *th, void *local_in_parent_frame)
 {
     rb_nativethread_id_t curr = pthread_self();
+#ifdef USE_YK
+    local_in_parent_frame = __builtin_frame_address(0);
+#endif
 #ifdef RUBY_ASAN_ENABLED
     local_in_parent_frame = asan_get_real_stack_addr(local_in_parent_frame);
     th->ec->machine.asan_fake_stack_handle = asan_get_thread_fake_stack_handle();

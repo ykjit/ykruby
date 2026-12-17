@@ -61,7 +61,12 @@ char *strrchr(const char *, const char);
 #endif
 
 #define ruby_setjmp(env) RUBY_SETJMP(env)
+#ifdef USE_YK
+#include <yk.h>
+#define ruby_longjmp(env,val) yk_longjmp((env),(val))
+#else
 #define ruby_longjmp(env,val) RUBY_LONGJMP((env),(val))
+#endif
 #ifdef __CYGWIN__
 # ifndef _setjmp
 int _setjmp(jmp_buf);

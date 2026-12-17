@@ -1111,6 +1111,14 @@ fiber_entry(struct coroutine_context * from, struct coroutine_context * to)
     ruby_thread_set_native(thread);
 #endif
 
+#ifdef USE_YK
+    // yk shadow stack is thread-local, so ykruby runs each fiber on its own
+    // plain pthread, not a Ruby thread. Ruby only sets a sigaltstack on Ruby
+    // threads, so we set sigaltstack here under yk.
+    char altstack[16 * 1024]; // As RUBY_SIGALTSTACK_SIZE in signal.c.
+    sigaltstack(&(stack_t){.ss_sp = altstack, .ss_size = sizeof(altstack)}, NULL);
+#endif
+
     fiber_restore_thread(thread, fiber);
 
     rb_fiber_start(fiber);
@@ -1909,6 +1917,7 @@ fiber_setcontext(rb_fiber_t *new_fiber, rb_fiber_t *old_fiber)
     if (!FIBER_TERMINATED_P(old_fiber)) {
         STACK_GROW_DIR_DETECTION;
         SET_MACHINE_STACK_END(&th->ec->machine.stack_end);
+        RB_YK_SAVE_SHADOW_STACK(th->ec);
         if (STACK_DIR_UPPER(0, 1)) {
             old_fiber->cont.machine.stack_size = th->ec->machine.stack_start - th->ec->machine.stack_end;
             old_fiber->cont.machine.stack = th->ec->machine.stack_end;

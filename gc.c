@@ -3509,6 +3509,12 @@ gc_mark_machine_context(const struct rb_gc_mark_ctx *ctx, const rb_execution_con
     each_location_ptr(ctx, stack_start, stack_end, gc_mark_machine_stack_location_maybe, data);
     int num_regs = sizeof(ec->machine.regs)/(sizeof(VALUE));
     each_location(ctx, (VALUE*)&ec->machine.regs, num_regs, gc_mark_machine_stack_location_maybe, data);
+#ifdef USE_YK
+    if (ec->machine.yk_shadow_start) {
+        each_location_ptr(ctx, ec->machine.yk_shadow_start, ec->machine.yk_shadow_end,
+                          gc_mark_machine_stack_location_maybe, data);
+    }
+#endif
 }
 
 void

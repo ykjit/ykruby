@@ -1615,6 +1615,7 @@ class TestBox < Test::Unit::TestCase
 
   def test_extension_loading_survives_fork_in_user_box
     omit "fork is not supported" unless Process.respond_to?(:fork)
+    omit "not supported under yk" if RbConfig::CONFIG['cppflags'].include?('-DUSE_YK')
 
     assert_ruby_status([ENV_ENABLE_BOX], "#{<<~"begin;"}\n#{<<~'end;'}")
     begin;

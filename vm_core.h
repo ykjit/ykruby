@@ -1131,6 +1131,9 @@ struct rb_execution_context_struct {
         VALUE *stack_end;
         size_t stack_maxsize;
         RUBY_ALIGNAS(SIZEOF_VALUE) jmp_buf regs;
+#ifdef USE_YK
+        void *yk_shadow_start, *yk_shadow_end;
+#endif
 
 #ifdef RUBY_ASAN_ENABLED
         void *asan_fake_stack_handle;
